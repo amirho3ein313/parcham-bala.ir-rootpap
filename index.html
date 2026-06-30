@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>روت‌مپ رزرو · مسیر سفر</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg-0:#07040f;
+    --purple-deep:#3a1f6e;
+    --purple:#7a4fd0;
+    --purple-light:#b388ff;
+    --gold:#F4C430;
+    --gold-bright:#FFD700;
+    --ir-green:#239F40;
+    --ir-white:#FFFFFF;
+    --ir-red:#DA0000;
+    --text-hi:rgba(255,255,255,.94);
+    --text-mid:rgba(255,255,255,.58);
+    --text-low:rgba(255,255,255,.32);
+    --glass:rgba(255,255,255,.045);
+    --glass-border:rgba(255,255,255,.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Vazirmatn',sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(122,79,208,.22), transparent 42%),
+      radial-gradient(circle at 88% 18%, rgba(244,196,48,.10), transparent 38%),
+      radial-gradient(circle at 50% 95%, rgba(122,79,208,.16), transparent 45%),
+      linear-gradient(170deg,#07040f 0%, #120a24 40%, #1a0e34 75%, #0d0720 100%);
+    color:var(--text-hi);
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* ===== BACK BUTTON ===== */
+  .back-btn-wrap{
+    position:fixed;
+    top:1.2rem;
+    left:1.2rem;
+    z-index:999;
+  }
+  .back-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.6rem;
+    padding:.45rem 1.2rem .45rem 1.4rem;
+    background:rgba(7,4,15,.6);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:60px;
+    color:var(--text-hi);
+    text-decoration:none;
+    font-size:.85rem;
+    font-weight:500;
+    transition:all .3s cubic-bezier(.23,1,.32,1);
+    box-shadow:0 8px 28px rgba(0,0,0,.5);
+    letter-spacing:.3px;
+  }
+  .back-btn i{
+    font-size:.9rem;
+    color:var(--gold);
+    transition:transform .3s ease;
+  }
+  .back-btn:hover{
+    background:rgba(122,79,208,.25);
+    border-color:rgba(244,196,48,.3);
+    box-shadow:0 12px 38px rgba(122,79,208,.25), 0 0 0 1px rgba(244,196,48,.1);
+    transform:translateY(-2px);
+  }
+  .back-btn:hover i{
+    transform:translateX(-4px);
+  }
+
+  /* ambient particles */
+  .particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .particle{
+    position:absolute;border-radius:50%;
+    background:radial-gradient(circle,var(--gold-bright),transparent 70%);
+    opacity:.3;animation:drift linear infinite;
+  }
+  @keyframes drift{
+    0%{transform:translateY(0);opacity:0;}
+    10%{opacity:.35;}90%{opacity:.35;}
+    100%{transform:translateY(-115vh) translateX(24px);opacity:0;}
+  }
+  .glow-blob{position:fixed;border-radius:50%;filter:blur(110px);pointer-events:none;z-index:0;opacity:.45;animation:blobFloat 20s ease-in-out infinite alternate;}
+  .glow-blob.b1{width:420px;height:420px;background:var(--purple);top:-140px;right:-120px;}
+  .glow-blob.b2{width:340px;height:340px;background:var(--gold);bottom:10%;left:-100px;animation-delay:4s;}
+  @keyframes blobFloat{from{transform:translate(0,0) scale(1);}to{transform:translate(40px,50px) scale(1.18);}}
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;z-index:2;text-align:center;
+    padding:5rem 1.5rem 2.5rem;max-width:760px;margin:0 auto;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:.6rem;
+    font-size:.78rem;letter-spacing:.05em;color:var(--gold);
+    background:rgba(244,196,48,.08);border:1px solid rgba(244,196,48,.2);
+    padding:.4rem 1.2rem;border-radius:40px;margin-bottom:1.4rem;
+  }
+  .eyebrow i{font-size:.7rem;}
+  h1.title{
+    font-weight:900;font-size:clamp(2.1rem,5vw,3rem);line-height:1.25;
+    background:linear-gradient(135deg,#fff 10%,#e7d2ff 50%,var(--gold-bright) 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    margin-bottom:1rem;
+  }
+  .hero .subtitle{color:var(--text-mid);font-weight:300;font-size:1.05rem;line-height:1.9;max-width:560px;margin:0 auto;}
+  .hero-stats{display:flex;justify-content:center;gap:2.2rem;margin-top:2.2rem;flex-wrap:wrap;}
+  .hstat{text-align:center;}
+  .hstat .num{font-size:1.5rem;font-weight:900;background:linear-gradient(135deg,var(--purple-light),var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .hstat .lbl{font-size:.72rem;color:var(--text-low);margin-top:.2rem;}
+
+  /* ===== ROADMAP WRAP ===== */
+  .roadmap-wrap{position:relative;max-width:980px;margin:2rem auto 0;padding:1rem 1.5rem 5rem;z-index:2;}
+
+  svg.path-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible;}
+  .path-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:3;}
+  .path-draw{fill:none;stroke:url(#pathGrad);stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(179,136,255,.5));}
+  .traveler{filter:drop-shadow(0 0 10px rgba(244,196,48,.8));}
+  .traveler circle{fill:var(--gold-bright);}
+  .traveler .pulse{fill:none;stroke:var(--gold-bright);stroke-width:2;opacity:.6;animation:pulseRing 1.8s ease-out infinite;}
+  @keyframes pulseRing{
+    0%{r:8;opacity:.7;}
+    100%{r:22;opacity:0;}
+  }
+
+  /* ===== STEP ===== */
+  .step{
+    position:relative;z-index:2;
+    display:grid;grid-template-columns:1fr 88px 1fr;align-items:center;
+    gap:0 1.6rem;margin-bottom:6rem;
+  }
+  .step:last-child{margin-bottom:1rem;}
+  .step.right .step-card{grid-column:1;}
+  .step.right .step-num-col{grid-column:2;}
+  .step.right .step-spacer{grid-column:3;}
+  .step.left .step-spacer{grid-column:1;}
+  .step.left .step-num-col{grid-column:2;}
+  .step.left .step-card{grid-column:3;}
+
+  .step-num-col{display:flex;justify-content:center;}
+  .step-num{
+    width:74px;height:74px;border-radius:50%;
+    background:linear-gradient(145deg,#4a2f8a,var(--purple));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:1.5rem;color:#fff;
+    box-shadow:0 14px 36px rgba(90,50,180,.35);
+    border:3px solid rgba(255,255,255,.09);
+    position:relative;z-index:3;
+    opacity:0;transform:scale(.5) rotate(-30deg);
+    transition:transform .8s cubic-bezier(.34,1.56,.64,1), opacity .6s ease, background .5s ease, box-shadow .5s ease, border-color .5s ease;
+  }
+  .step.in-view .step-num{
+    opacity:1;
+    transform:scale(1) rotate(0deg);
+    background:linear-gradient(145deg,var(--purple),var(--purple-light));
+    box-shadow:0 16px 44px rgba(179,136,255,.5), 0 0 60px rgba(122,79,208,.2);
+    border-color:rgba(244,196,48,.3);
+  }
+
+  .step-card{
+    opacity:0;
+    transition:opacity .8s ease, transform .8s cubic-bezier(.23,1,.32,1);
+  }
+  .step.left .step-card{
+    transform:translateX(-60px) scale(.92);
+  }
+  .step.right .step-card{
+    transform:translateX(60px) scale(.92);
+  }
+  .step.in-view .step-card{
+    opacity:1;
+    transform:translateX(0) scale(1);
+  }
+
+  .card-inner{
+    background:var(--glass);
+    backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    border:1px solid var(--glass-border);
+    border-radius:28px;overflow:hidden;
+    transition:.5s cubic-bezier(.23,1,.32,1);
+    box-shadow:0 30px 60px rgba(0,0,0,.4);
+  }
+  .step.in-view .card-inner{
+    border-color:rgba(179,136,255,.15);
+    box-shadow:0 30px 60px rgba(0,0,0,.4), 0 0 40px rgba(122,79,208,.05);
+  }
+  .card-inner:hover{
+    border-color:rgba(244,196,48,.3);
+    box-shadow:0 36px 76px rgba(0,0,0,.5), 0 0 0 1px rgba(244,196,48,.12);
+    transform:translateY(-6px);
+  }
+
+  /* ===== IMAGE STYLES ===== */
+  .card-img{
+    position:relative;
+    height:190px;
+    overflow:hidden;
+    background:#0a0618;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+  }
+  .card-img img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center center;
+    display:block;
+    transition:transform .8s cubic-bezier(.23,1,.32,1);
+    filter:saturate(1.08) contrast(1.03);
+  }
+  .card-img img[src*="k83283"],
+  .card-img img[src*="p63076"],
+  .card-img img[src*="w735167"],
+  .card-img img[src*="g4272"],
+  .card-img img[src*="c677311"] {
+    object-fit:contain;
+    background:#0a0618;
+  }
+  .card-inner:hover .card-img img{transform:scale(1.05);}
+  .card-img::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg,transparent 35%, rgba(7,4,15,.85) 100%);
+    pointer-events:none;
+  }
+
+  /* ===== ZOOM ICON - BOTTOM CORNER (opposite to text side) ===== */
+  .zoom-icon{
+    position:absolute;
+    bottom:12px;
+    z-index:5;
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    background:rgba(7,4,15,.7);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.15);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--gold);
+    font-size:1rem;
+    transition:all .3s ease;
+    cursor:pointer;
+    box-shadow:0 4px 20px rgba(0,0,0,.4);
+  }
+  .step.right .zoom-icon{ left:12px; }
+  .step.left .zoom-icon{ right:12px; }
+  .zoom-icon:hover{
+    background:rgba(122,79,208,.6);
+    border-color:var(--gold);
+    transform:scale(1.12);
+    box-shadow:0 4px 30px rgba(122,79,208,.3);
+  }
+  .zoom-icon i{ pointer-events:none; }
+
+  .card-img .stage-chip{
+    position:absolute;bottom:10px;right:14px;z-index:2;
+    font-size:.68rem;color:var(--gold);background:rgba(7,4,15,.55);
+    backdrop-filter:blur(6px);border:1px solid rgba(244,196,48,.25);
+    padding:.3rem .85rem;border-radius:30px;font-weight:700;
+    transition:all .5s ease;
+  }
+  .step.in-view .card-img .stage-chip{
+    background:rgba(122,79,208,.4);
+    border-color:rgba(179,136,255,.4);
+    box-shadow:0 0 20px rgba(122,79,208,.15);
+  }
+  .step.left .card-img .stage-chip{right:auto;left:14px;}
+
+  .card-img .icon-chip{
+    position:absolute;top:12px;width:44px;height:44px;border-radius:14px;
+    background:rgba(7,4,15,.55);backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.13);
+    display:flex;align-items:center;justify-content:center;font-size:1.05rem;color:var(--gold);z-index:2;
+    transition:all .5s ease;
+  }
+  .step.in-view .card-img .icon-chip{
+    background:rgba(122,79,208,.3);
+    border-color:rgba(179,136,255,.2);
+    box-shadow:0 0 30px rgba(122,79,208,.1);
+  }
+  .step.right .card-img .icon-chip{right:14px;}
+  .step.left .card-img .icon-chip{left:14px;}
+
+  /* ===== LIGHTBOX / OVERLAY ===== */
+  .lightbox-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.92);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    z-index:10000;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:2rem;
+    animation:fadeIn .3s ease;
+  }
+  .lightbox-overlay.active{ display:flex; }
+  @keyframes fadeIn{
+    from{opacity:0; transform:scale(.95);}
+    to{opacity:1; transform:scale(1);}
+  }
+  .lightbox-content{
+    position:relative;
+    max-width:90vw;
+    max-height:85vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:1.2rem;
+  }
+  .lightbox-content img{
+    max-width:100%;
+    max-height:75vh;
+    border-radius:16px;
+    box-shadow:0 30px 80px rgba(0,0,0,.7);
+    object-fit:contain;
+    background:#0a0618;
+    border:1px solid rgba(255,255,255,.08);
+  }
+  .lightbox-info{
+    display:flex;
+    align-items:center;
+    gap:1.5rem;
+    color:var(--text-mid);
+    font-size:.95rem;
+    background:rgba(255,255,255,.04);
+    padding:.5rem 1.5rem;
+    border-radius:40px;
+    border:1px solid rgba(255,255,255,.06);
+    backdrop-filter:blur(10px);
+  }
+  .lightbox-info .lb-title{ color:var(--text-hi); font-weight:500; }
+  .lightbox-info .lb-step{
+    color:var(--gold);
+    font-size:.75rem;
+    background:rgba(244,196,48,.12);
+    padding:.2rem .8rem;
+    border-radius:20px;
+  }
+  .lightbox-close{
+    position:absolute;
+    top:-10px;
+    left:-10px;
+    width:48px;
+    height:48px;
+    border-radius:50%;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.12);
+    color:#fff;
+    font-size:1.4rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:all .3s ease;
+    backdrop-filter:blur(10px);
+    z-index:5;
+  }
+  .lightbox-close:hover{
+    background:rgba(218,0,0,.3);
+    border-color:var(--ir-red);
+    transform:rotate(90deg);
+  }
+
+  .card-body{padding:1.4rem 1.5rem 1.6rem;}
+  .step.right .card-body{text-align:right;}
+  .step.left .card-body{text-align:left;}
+  .card-body h3{
+    font-size:1.3rem;
+    font-weight:700;
+    color:#f3eeff;
+    margin-bottom:.55rem;
+    transition:color .5s ease;
+  }
+  .step.in-view .card-body h3{
+    background:linear-gradient(135deg,#fff 0%,var(--gold-bright) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .card-body .desc{color:var(--text-mid);font-weight:300;font-size:.9rem;line-height:1.9;margin-bottom:1.1rem;}
+
+  .feat-list{display:flex;flex-direction:column;gap:.55rem;margin-bottom:1.1rem;}
+  .feat-item{
+    display:flex;align-items:flex-start;gap:.6rem;
+    background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);
+    border-radius:13px;padding:.55rem .75rem;
+    transition:all .4s ease;
+  }
+  .step.in-view .feat-item{
+    background:rgba(255,255,255,.04);
+    border-color:rgba(255,255,255,.08);
+  }
+  .step.left .feat-item{flex-direction:row-reverse;}
+  .feat-item:hover{
+    background:rgba(179,136,255,.07);
+    border-color:rgba(179,136,255,.22);
+    transform:translateX(4px);
+  }
+  .step.left .feat-item:hover{transform:translateX(-4px);}
+  .feat-item i{
+    flex-shrink:0;width:26px;height:26px;border-radius:8px;
+    background:rgba(179,136,255,.12);color:var(--purple-light);
+    display:flex;align-items:center;justify-content:center;font-size:.72rem;margin-top:1px;
+    transition:all .4s ease;
+  }
+  .step.in-view .feat-item i{
+    background:rgba(179,136,255,.2);
+    box-shadow:0 0 20px rgba(179,136,255,.1);
+  }
+  .feat-item span{font-size:.81rem;color:var(--text-mid);line-height:1.7;}
+  .feat-item b{color:var(--text-hi);font-weight:700;}
+
+  .badge-row{display:flex;flex-wrap:wrap;gap:.5rem;}
+  .step.left .badge-row{justify-content:flex-start;}
+  .step.right .badge-row{justify-content:flex-end;}
+  .badge{
+    display:inline-flex;align-items:center;gap:.35rem;
+    background:rgba(255,255,255,.04);border-radius:40px;padding:.3rem 1rem;
+    font-size:.7rem;color:var(--text-low);border:1px solid rgba(255,255,255,.05);
+    transition:all .5s ease;
+  }
+  .step.in-view .badge{
+    background:rgba(255,255,255,.06);
+    border-color:rgba(255,255,255,.08);
+  }
+  .badge i{color:var(--purple-light);}
+
+  /* ===== FOOTER ===== */
+  .footer{
+    position:relative;z-index:2;text-align:center;padding:2.5rem 1.5rem 3.5rem;
+    color:var(--text-low);font-size:.82rem;
+  }
+  .footer .line{width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:0 auto 1.2rem;}
+  .footer i{color:var(--gold);margin:0 6px;opacity:.7;}
+
+  @media(max-width:760px){
+    .step{grid-template-columns:56px 1fr;gap:0 1rem;}
+    .step.left .step-spacer, .step.right .step-spacer{display:none;}
+    .step.left .step-num-col, .step.right .step-num-col{grid-column:1;}
+    .step.left .step-card, .step.right .step-card{grid-column:2;transform:translateY(30px) scale(.95);}
+    .step.in-view .step-card{transform:translateY(0) scale(1);}
+    .card-body, .step.right .card-body, .step.left .card-body{text-align:right;}
+    .step.left .feat-item{flex-direction:row-reverse;}
+    .badge-row, .step.left .badge-row{justify-content:flex-start;}
+    .step-num{width:56px;height:56px;font-size:1.1rem;}
+    h1.title{font-size:1.7rem;}
+    svg.path-svg{display:none;}
+    .back-btn-wrap{top:.8rem;left:.8rem;}
+    .back-btn{padding:.35rem .9rem .35rem 1.1rem;font-size:.75rem;}
+    .back-btn span{display:none;}
+    .zoom-icon{width:38px;height:38px;font-size:.85rem;bottom:10px;}
+    .step.right .zoom-icon{left:10px;}
+    .step.left .zoom-icon{right:10px;}
+    .lightbox-content img{max-height:60vh;}
+    .lightbox-info{font-size:.8rem;padding:.4rem 1rem;flex-wrap:wrap;justify-content:center;}
+    .lightbox-close{top:0;left:0;width:40px;height:40px;font-size:1.2rem;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== BACK BUTTON ===== -->
+<div class="back-btn-wrap">
+  <a href="https://parcham-bala.ir" class="back-btn">
+    <span>بازگشت به صفحه اصلی</span>
+    <i class="fas fa-arrow-left"></i>
+  </a>
+</div>
+
+<!-- ===== LIGHTBOX OVERLAY ===== -->
+<div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox(event)">
+  <div class="lightbox-content" onclick="event.stopPropagation();">
+    <button class="lightbox-close" onclick="closeLightbox()">
+      <i class="fas fa-times"></i>
+    </button>
+    <img id="lightboxImage" src="" alt="تصویر بزرگ" />
+    <div class="lightbox-info">
+      <span class="lb-step" id="lbStep">گام ۱</span>
+      <span class="lb-title" id="lbTitle">عنوان تصویر</span>
+    </div>
+  </div>
+</div>
+
+<div class="glow-blob b1"></div>
+<div class="glow-blob b2"></div>
+<div class="particles" id="particles"></div>
+
+<section class="hero">
+  <div class="eyebrow"><i class="fas fa-route"></i> مسیر هوشمند رزرو</div>
+  <h1 class="title">راهنمای کامل رزرو پویش پرچم بالا</h1>
+  <p class="subtitle">از انتخاب موقعیت تا تأیید نهایی؛ یک مسیر روان، شفاف و کاملاً هوشمند که شما را قدم‌به‌قدم تا تکمیل رزرو راهنمای می‌کند.</p>
+  <div class="hero-stats">
+    <div class="hstat"><div class="num">۵</div><div class="lbl">گام اصلی</div></div>
+    <div class="hstat"><div class="num">۹۰<span style="font-size:.9rem;">ثانیه</span></div><div class="lbl">میانگین زمان</div></div>
+    <div class="hstat"><div class="num">۱۰۰٪</div><div class="lbl">آنلاین و امن</div></div>
+  </div>
+</section>
+
+<div class="roadmap-wrap" id="roadmapWrap">
+
+  <svg class="path-svg" id="pathSvg" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="pathGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7a4fd0"/>
+        <stop offset="50%" stop-color="#b388ff"/>
+        <stop offset="100%" stop-color="#F4C430"/>
+      </linearGradient>
+      <filter id="glowPath">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <path class="path-bg" id="pathBg" d=""></path>
+    <path class="path-draw" id="pathDraw" d="" filter="url(#glowPath)"></path>
+    <g class="traveler" id="traveler">
+      <circle class="pulse" cx="0" cy="0" r="8"></circle>
+      <circle cx="0" cy="0" r="6"></circle>
+    </g>
+  </svg>
+
+  <!-- STEP 1 - RIGHT -->
+  <div class="step right" data-step="1">
+    <div class="step-spacer"></div>
+    <div class="step-num-col"><div class="step-num">۱</div></div>
+    <div class="step-card">
+      <div class="card-inner">
+        <div class="card-img" onclick="openLightbox(this)">
+          <div class="icon-chip"><i class="fas fa-location-dot"></i></div>
+          <span class="stage-chip">گام اول</span>
+          <div class="zoom-icon"><i class="fas fa-expand"></i></div>
+          <img src="https://cdn.imgurl.ir/uploads/k83283____copy.png" alt="انتخاب موقعیت" loading="lazy" data-title="انتخاب موقعیت" data-step="گام اول" />
+        </div>
+        <div class="card-body">
+          <h3>انتخاب موقعیت</h3>
+          <p class="desc">کافیست نام منطقه‌ی موردنظرتان را جستجو کنید یا از میان مقصدهای مناطق، یکی را با یک کلیک انتخاب کنید. سیستم به‌صورت هوشمند نزدیک‌ترین و مرتبط‌ترین گزینه‌ها را در اولویت نمایش می‌دهد.</p>
+          <div class="feat-list">
+            <div class="feat-item"><i class="fas fa-magnifying-glass"></i><span><b>جستجوی زنده</b> — با تایپ هر حرف، نتایج به‌صورت آنی فیلتر می‌شوند</span></div>
+            <div class="feat-item"><i class="fas fa-images"></i><span><b>پیش‌نمایش تصویری</b> — هر مقصد با تصویر واقعی و اطلاعات مختصر نمایش داده می‌شود</span></div>
+            <div class="feat-item"><i class="fas fa-bolt"></i><span><b>انتخاب یک‌کلیکی</b> — بدون نیاز به مرحله‌ی اضافه، مستقیم به گام بعد بروید</span></div>
+          </div>
+          <div class="badge-row">
+            <span class="badge"><i class="fas fa-globe"></i> ۱۵+ مقصد</span>
+            <span class="badge"><i class="fas fa-star"></i> پیشنهاد هوشمند</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 - LEFT -->
+  <div class="step left" data-step="2">
+    <div class="step-card">
+      <div class="card-inner">
+        <div class="card-img" onclick="openLightbox(this)">
+          <div class="icon-chip"><i class="fas fa-calendar-days"></i></div>
+          <span class="stage-chip">گام دوم</span>
+          <div class="zoom-icon"><i class="fas fa-expand"></i></div>
+          <img src="https://cdn.imgurl.ir/uploads/p63076___copy.png" alt="انتخاب تاریخ" loading="lazy" data-title="انتخاب تاریخ" data-step="گام دوم" />
+        </div>
+        <div class="card-body">
+          <h3>انتخاب تاریخ سفر</h3>
+          <p class="desc">با تقویم شمسی تعاملی، تاریخ موردنظرتان را به‌سادگی انتخاب کنید. روزهایی که ظرفیت آن‌ها تکمیل شده به‌صورت خودکار غیرفعال و کم‌رنگ نمایش داده می‌شوند.</p>
+          <div class="feat-list">
+            <div class="feat-item"><i class="fas fa-calendar-check"></i><span><b>تقویم شمسی کامل</b> — ناوبری آسان بین ماه‌ها با نمایش روز هفته</span></div>
+            <div class="feat-item"><i class="fas fa-ban"></i><span><b>روزهای غیرفعال</b> — تاریخ‌های گذشته و تکمیل‌ظرفیت به‌طور خودکار قفل می‌شوند</span></div>
+            <div class="feat-item"><i class="fas fa-circle-check"></i><span><b>تأیید لحظه‌ای</b> — با انتخاب روز، بلافاصله در باکس بالا ثبت می‌شود</span></div>
+          </div>
+          <div class="badge-row">
+            <span class="badge"><i class="fas fa-calendar"></i> تقویم هوشمند</span>
+            <span class="badge"><i class="fas fa-rotate"></i> به‌روزرسانی آنی</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="step-num-col"><div class="step-num">۲</div></div>
+  </div>
+
+  <!-- STEP 3 - RIGHT -->
+  <div class="step right" data-step="3">
+    <div class="step-spacer"></div>
+    <div class="step-num-col"><div class="step-num">۳</div></div>
+    <div class="step-card">
+      <div class="card-inner">
+        <div class="card-img" onclick="openLightbox(this)">
+          <div class="icon-chip"><i class="fas fa-clock"></i></div>
+          <span class="stage-chip">گام سوم</span>
+          <div class="zoom-icon"><i class="fas fa-expand"></i></div>
+          <img src="https://cdn.imgurl.ir/uploads/w735167___copy.png" alt="انتخاب ساعت" loading="lazy" data-title="انتخاب ساعت مناسب" data-step="گام سوم" />
+        </div>
+        <div class="card-body">
+          <h3>انتخاب ساعت مناسب</h3>
+          <p class="desc">بازه‌های زمانی یک‌ساعته بر اساس تاریخ انتخابی‌تان نمایش داده می‌شوند. ظرفیت باقی‌مانده‌ی هر ساعت با یک نوار رنگی مشخص شده.</p>
+          <div class="feat-list">
+            <div class="feat-item"><i class="fas fa-chart-simple"></i><span><b>نمایش ظرفیت زنده</b> — درصد باقی‌مانده‌ی هر بازه با نوار گرادیانی رنگی</span></div>
+            <div class="feat-item"><i class="fas fa-circle-xmark"></i><span><b>ساعت‌های پر</b> — به‌صورت خاکستری و غیرفعال نمایش داده می‌شوند</span></div>
+            <div class="feat-item"><i class="fas fa-hourglass-half"></i><span><b>بازه‌ی دقیق</b> — هر اسلات دقیقاً یک ساعت، بدون همپوشانی</span></div>
+          </div>
+          <div class="badge-row">
+            <span class="badge"><i class="fas fa-chart-simple"></i> ظرفیت لحظه‌ای</span>
+            <span class="badge"><i class="fas fa-table-cells"></i> چیدمان شبکه‌ای</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 - LEFT -->
+  <div class="step left" data-step="4">
+    <div class="step-card">
+      <div class="card-inner">
+        <div class="card-img" onclick="openLightbox(this)">
+          <div class="icon-chip"><i class="fas fa-user"></i></div>
+          <span class="stage-chip">گام چهارم</span>
+          <div class="zoom-icon"><i class="fas fa-expand"></i></div>
+          <img src="https://cdn.imgurl.ir/uploads/g4272___copy.jpg" alt="ثبت اطلاعات" loading="lazy" data-title="ثبت اطلاعات شما" data-step="گام چهارم" />
+        </div>
+        <div class="card-body">
+          <h3>ثبت اطلاعات شما</h3>
+          <p class="desc">برای نهایی‌سازی رزرو، تنها به نام و شماره تماس نیاز است. هرگونه توضیح یا نیاز ویژه را نیز می‌توانید به‌صورت اختیاری وارد کنید تا تجربه‌ای کاملاً شخصی‌سازی‌شده داشته باشید.</p>
+          <div class="feat-list">
+            <div class="feat-item"><i class="fas fa-signature"></i><span><b>نام و نام خانوادگی</b> — فیلد اجباری برای شناسایی رزرو</span></div>
+            <div class="feat-item"><i class="fas fa-mobile-screen"></i><span><b>شماره تماس</b> — صرفاً جهت ارسال پیامک تأیید و یادآوری</span></div>
+            <div class="feat-item"><i class="fas fa-comment-dots"></i><span><b>توضیحات اختیاری</b> — برای درخواست‌ها و نیازهای ویژه‌ی شما</span></div>
+          </div>
+          <div class="badge-row">
+            <span class="badge"><i class="fas fa-lock"></i> اطلاعات محرمانه</span>
+            <span class="badge"><i class="fas fa-shield-halved"></i> رمزنگاری SSL</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="step-num-col"><div class="step-num">۴</div></div>
+  </div>
+
+  <!-- STEP 5 - RIGHT -->
+  <div class="step right" data-step="5">
+    <div class="step-spacer"></div>
+    <div class="step-num-col"><div class="step-num">۵</div></div>
+    <div class="step-card">
+      <div class="card-inner">
+        <div class="card-img" onclick="openLightbox(this)">
+          <div class="icon-chip"><i class="fas fa-check-circle"></i></div>
+          <span class="stage-chip">گام پایانی</span>
+          <div class="zoom-icon"><i class="fas fa-expand"></i></div>
+          <img src="https://cdn.imgurl.ir/uploads/c677311___.png" alt="تأیید نهایی" loading="lazy" data-title="تأیید نهایی و ثبت رزرو" data-step="گام پنجم" />
+        </div>
+        <div class="card-body">
+          <h3>تأیید نهایی و ثبت رزرو</h3>
+          <p class="desc">پیش از ثبت نهایی، خلاصه‌ی کامل رزرو شامل موقعیت، تاریخ، ساعت و اطلاعات تماس برای مرور در اختیارتان قرار می‌گیرد. با یک کلیک، رزرو شما ثبت و کد تأیید بلافاصله از طریق پیامک ارسال می‌شود.</p>
+          <div class="feat-list">
+            <div class="feat-item"><i class="fas fa-list-check"></i><span><b>خلاصه‌ی کامل</b> — مرور تمام جزئیات رزرو پیش از ثبت نهایی</span></div>
+            <div class="feat-item"><i class="fas fa-paper-plane"></i><span><b>پیامک تأیید</b> — کد رزرو بلافاصله پس از ثبت ارسال می‌شود</span></div>
+            <div class="feat-item"><i class="fas fa-headset"></i><span><b>پشتیبانی</b> — در صورت عدم دریافت پیامک، تیم پشتیبانی همراه شماست</span></div>
+          </div>
+          <div class="badge-row">
+            <span class="badge"><i class="fas fa-envelope"></i> تأیید فوری</span>
+            <span class="badge"><i class="fas fa-circle-check"></i> رزرو قطعی</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="line"></div>
+  <i class="fas fa-route"></i> مسیر شما تا رزرو کامل شد <i class="fas fa-route"></i>
+</div>
+
+<script>
+/* ===== particles ===== */
+(function(){
+  const wrap = document.getElementById('particles');
+  for(let i=0;i<26;i++){
+    const p = document.createElement('div');
+    p.className='particle';
+    const size = 2+Math.random()*4;
+    p.style.width=size+'px';p.style.height=size+'px';
+    p.style.left=Math.random()*100+'%';
+    p.style.bottom='-10px';
+    p.style.animationDuration=(14+Math.random()*18)+'s';
+    p.style.animationDelay=(Math.random()*16)+'s';
+    wrap.appendChild(p);
+  }
+})();
+
+/* ===== LIGHTBOX ===== */
+const overlay = document.getElementById('lightboxOverlay');
+const lightboxImage = document.getElementById('lightboxImage');
+const lbTitle = document.getElementById('lbTitle');
+const lbStep = document.getElementById('lbStep');
+
+function openLightbox(element) {
+  const img = element.querySelector('img');
+  if (!img) return;
+  const src = img.getAttribute('src');
+  const title = img.getAttribute('data-title') || 'تصویر';
+  const step = img.getAttribute('data-step') || '';
+  
+  lightboxImage.src = src;
+  lbTitle.textContent = title;
+  lbStep.textContent = step;
+  
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox(event) {
+  if (event && event.target !== overlay && !event.target.closest('.lightbox-close')) {
+    if (event.target !== overlay) return;
+  }
+  overlay.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') { closeLightbox(); }
+});
+
+/* ===== build winding path ===== */
+const wrapEl = document.getElementById('roadmapWrap');
+const svg = document.getElementById('pathSvg');
+const pathBg = document.getElementById('pathBg');
+const pathDraw = document.getElementById('pathDraw');
+const traveler = document.getElementById('traveler');
+const steps = Array.from(document.querySelectorAll('.step'));
+let pathLength = 0;
+let points = [];
+
+function buildPath(){
+  const wrapRect = wrapEl.getBoundingClientRect();
+  const scrollY = window.scrollY || window.pageYOffset;
+  
+  const w = wrapEl.offsetWidth;
+  const h = wrapEl.offsetHeight;
+  svg.setAttribute('width', w);
+  svg.setAttribute('height', h);
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+  points = steps.map(step=>{
+    const numEl = step.querySelector('.step-num');
+    const r = numEl.getBoundingClientRect();
+    const x = r.left + r.width/2 - wrapRect.left;
+    const y = r.top + r.height/2 - wrapRect.top;
+    return { x, y };
+  });
+
+  if(points.length < 2) return;
+
+  // Build path through ALL points
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for(let i=0; i<points.length-1; i++){
+    const p0 = points[i];
+    const p1 = points[i+1];
+    const midY = (p0.y + p1.y) / 2;
+    d += ` C ${p0.x} ${midY}, ${p1.x} ${midY}, ${p1.x} ${p1.y}`;
+  }
+  
+  pathBg.setAttribute('d', d);
+  pathDraw.setAttribute('d', d);
+  
+  // Use getTotalLength properly
+  try {
+    pathLength = pathDraw.getTotalLength();
+    pathDraw.style.strokeDasharray = pathLength;
+    pathDraw.style.strokeDashoffset = pathLength;
+  } catch(e) {
+    pathLength = 0;
+  }
+}
+
+function updateProgress(){
+  if(!pathLength) return;
+  const wrapRect = wrapEl.getBoundingClientRect();
+  const vh = window.innerHeight;
+  const total = wrapRect.height + vh * 0.4;
+  let raw = (vh * 0.7 - wrapRect.top) / total;
+  raw = Math.max(0, Math.min(1, raw));
+  
+  const offset = pathLength * (1 - raw);
+  pathDraw.style.strokeDashoffset = offset;
+
+  // Update traveler position
+  try {
+    const pt = pathDraw.getPointAtLength(pathLength * raw);
+    traveler.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+    traveler.style.opacity = raw > 0.01 && raw < 0.999 ? '1' : (raw >= 0.999 ? '1' : '0');
+  } catch(e) {}
+}
+
+/* IntersectionObserver for step reveal with staggered animation */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach((e, index)=>{
+    if(e.isIntersecting){
+      // Add small delay for each step to create cascade effect
+      const delay = parseInt(e.target.dataset.step || 0) * 150;
+      setTimeout(() => {
+        e.target.classList.add('in-view');
+      }, delay);
+    }
+  });
+}, { threshold:0.2, rootMargin:'0px 0px -5% 0px' });
+steps.forEach(s=>io.observe(s));
+
+function onScrollOrResize(){
+  buildPath();
+  updateProgress();
+}
+
+window.addEventListener('load', ()=>{ 
+  setTimeout(() => {
+    buildPath(); 
+    updateProgress(); 
+  }, 100);
+});
+window.addEventListener('resize', onScrollOrResize);
+window.addEventListener('scroll', ()=>{ requestAnimationFrame(updateProgress); }, {passive:true});
+
+setTimeout(()=>{ buildPath(); updateProgress(); }, 500);
+</script>
+
+</body>
+</html>
